@@ -89,35 +89,70 @@ body:has(dialog[open]){overflow:hidden}
 .activities article+article{padding-left:18px}
 }
 @media(max-width:760px){
-.projects{gap:18px}
-.project .summary{font-size:16px}
-.strengths,.activities{grid-template-columns:1fr;gap:22px}
-.activities{margin-bottom:40px;padding-top:26px}
+.projects{gap:16px}
+.box{padding:18px;border-radius:15px}
+.category{margin-bottom:14px}
+.glyph{width:36px;height:36px;border-radius:10px}
+.glyph svg{width:19px;height:19px}
+.category,.featured,.tagline,.when,.eyebrow{font-size:13px}
+.tagline{margin:6px 0 12px}
+.project h3{font-size:20px}
+.projects .summary{font-size:14.5px;margin-bottom:14px}
+.meta{gap:6px}
+.meta span{font-size:12px;padding:4px 8px}
+.points li{font-size:14.5px;line-height:1.5;margin:9px 0;padding-left:22px}
+.points li:before{width:11px;height:11px;top:5px}
+.points li:after{left:3.5px;top:8.5px;width:5px;height:2.5px}
+.project .points{margin-top:16px;padding:6px 0}
+.actions{padding-top:14px}
+.source,.textlink{font-size:14px}
+.strengths,.activities{grid-template-columns:1fr;gap:18px}
+.strengths{margin-top:18px;padding-top:18px}
+.strengths p,.activities p{font-size:14.5px}
+.activities{margin-bottom:32px;padding-top:24px}
 .activities article+article{padding:0;border:0}
-#about{padding-bottom:30px}
-.skills{gap:18px}
-.intro{max-width:none;margin-bottom:26px}
-.entry h3{font-size:24px}
-.contactgrid{margin-top:26px;gap:18px}
-#contact h2{font-size:clamp(36px,8vw,52px)}
-.panel{padding:20px}
-.address{gap:9px;padding:13px 10px;font-size:15px}
+.activities h3{font-size:18px}
+#about{padding-bottom:24px}
+.skills{gap:16px}
+.skills h3{font-size:17px;margin-bottom:4px}
+.certifications{margin-top:22px;padding:18px}
+.certifications h3{font-size:18px}
+.intro{max-width:none;font-size:15px;margin:-6px 0 22px}
+.entry+.entry{margin-top:26px;padding-top:26px}
+.entry h3{font-size:20px}
+.subhead{font-size:12px;margin:18px 0 10px}
+.degree{font-size:17px}
+#contact .wrap>p{font-size:15px}
+.contactgrid{margin-top:22px;gap:16px}
+#contact h2{font-size:clamp(30px,8vw,42px);margin-bottom:14px}
+.panel{padding:18px;border-radius:16px}
+.panel h3{font-size:20px}
+#contact .panel p{font-size:14.5px;margin:6px 0 16px}
+.address{gap:10px;padding:12px;font-size:14px;border-radius:10px}
 .address>svg{width:17px}
-dialog{padding:23px}
-dialog h3{font-size:25px}
+.address small,.panel label{font-size:11.5px;letter-spacing:1px}
+.socials a{font-size:13.5px;padding:10px 8px}
+.panel input:not([hidden]),.panel textarea{font-size:16px;padding:12px;border-radius:10px}
+.panel textarea{min-height:110px}
+.panel>label,.formend{margin-top:16px}
+#contact .formend .btn{padding:13px 22px;font-size:15px}
+dialog{padding:20px;border-radius:16px;width:min(560px,calc(100vw - 24px))}
+dialog h3{font-size:21px;max-width:calc(100% - 44px)}
+dialog button{right:14px;top:14px}
+.close{width:36px;height:36px;font-size:24px}
 }
 @media(max-width:540px){
-.twocol{grid-template-columns:1fr;gap:20px}
+.twocol{grid-template-columns:1fr;gap:16px}
 #contact .formend .btn{width:100%}
 .formend{justify-content:center}
-.category,.featured{font-size:13px}
 }
-@media(max-width:410px){
+@media(max-width:380px){
 .address>svg{display:none}
-.address{padding:12px 9px}
-.address a{font-size:14px}
-.panel{padding:18px 14px}
-.project{padding:18px}
+.address{padding:11px 10px}
+.address a{font-size:13.5px}
+.panel{padding:16px 14px}
+.box{padding:16px}
+h1{font-size:32px}
 }
 .certifications{margin-top:30px;padding:clamp(18px,2vw,26px)}
 .certifications h3{font-size:20px;margin-bottom:4px}

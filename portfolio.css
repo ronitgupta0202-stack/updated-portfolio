@@ -69,6 +69,12 @@ body:has(dialog[open]){overflow:hidden}
 .formend a{text-decoration:underline;text-underline-offset:3px}
 #contact .formend .btn{background:#faf9f6;color:#1b1c1b;border:0;padding:16px 27px}
 #contact .formend .btn:hover{background:#ff9268;color:#151514}
+#contact .formend .btn:disabled{opacity:.7;cursor:not-allowed;transform:none}
+#form-status{margin-top:14px;font-size:14px;line-height:1.45}
+#form-status:empty{display:none}
+#form-status.success{color:#8ee3b0}
+#form-status.error{color:#ffc1aa}
+#form-status.pending{color:#c9cbc6}
 @media(min-width:950px){
 .project:last-child:nth-child(odd){display:grid;grid-template-columns:1fr 1fr;gap:0 50px;align-items:start}
 .project:last-child .category{grid-column:1/-1;justify-content:flex-start;gap:15px}

@@ -114,14 +114,16 @@
 <p>Messages are forwarded straight to <a href="mailto:ronitgupta0202@gmail.com">ronitgupta0202@gmail.com</a>.</p>
 <input type="hidden" name="_subject" value="New portfolio enquiry for Ronit Gupta">
 <input type="hidden" name="_template" value="table">
-<input type="text" name="_honey" hidden tabindex="-1" autocomplete="off">
+<input type="hidden" name="_captcha" value="false">
+<input type="text" name="_honey" hidden tabindex="-1" autocomplete="off" aria-hidden="true">
 <div class="twocol">
 <label>Your name *<input type="text" name="name" autocomplete="name" placeholder="e.g. Sarah Jenkins" required maxlength="100"></label>
 <label>Your email *<input type="email" name="email" autocomplete="email" placeholder="e.g. sarah@company.com" required maxlength="254"></label>
 </div>
 <label>Subject<input type="text" name="subject" placeholder="e.g. Software Engineering Internship Opportunity" maxlength="150"></label>
 <label>Message *<textarea name="message" rows="5" placeholder="Type your message here..." maxlength="5000" required></textarea></label>
-<div class="links formend"><button type="submit" class="btn">Send Message</button></div>
+<div class="links formend"><button type="submit" class="btn" id="submit-btn">Send Message</button></div>
+<div id="form-status" role="status" aria-live="polite"></div>
 </form>
 </div></div></section></main><footer><div class="wrap"><span>© 2026 Ronit Gupta</span><a href="#top">Back to top</a></div></footer>
 <dialog id="detail" aria-labelledby="dialog-title"><button type="button" class="close" aria-label="Close project">×</button><div id="contents"></div></dialog>
@@ -161,18 +163,133 @@ modal.onclick=e=>{
   const r=modal.getBoundingClientRect()
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()
 }
-const form=get('message-form')
-for(const field of form.querySelectorAll('[required]')){
-  const check=()=>field.setCustomValidity(field.value&&!field.value.trim()?'Please enter more than spaces.':'')
-  field.addEventListener('input',check)
-  field.addEventListener('change',check)
+const form=get('message-form'),submitBtn=get('submit-btn'),formStatus=get('form-status')
+form.noValidate=true
+const emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+let isSubmitting=false,lastSubmittedAt=0
+
+function setFormStatus(message,state){
+  formStatus.textContent=message
+  formStatus.className=state||''
 }
-form.addEventListener('submit',ev=>{
-  for(const field of form.querySelectorAll('[required]')){
-    field.value=field.value.trim()
+
+function validateField(field){
+  const val=field.value.trim()
+  if(field.hasAttribute('required')&&!val){
+    field.setCustomValidity('This field is required.')
+  }else if(field.name==='name'&&val.length<2){
+    field.setCustomValidity('Please enter at least 2 characters for your name.')
+  }else if(field.name==='email'&&!emailPattern.test(val)){
+    field.setCustomValidity('Please enter a valid email address.')
+  }else if(field.name==='message'&&val.length<5){
+    field.setCustomValidity('Please enter a message of at least 5 characters.')
+  }else{
+    field.setCustomValidity('')
   }
-  if(!form.reportValidity()){ev.preventDefault();return}
-  const title=form.elements.namedItem('subject').value.trim()
-  form.elements.namedItem('_subject').value='Ronit Gupta portfolio · '+(title||'New enquiry')
+}
+
+for(const field of form.querySelectorAll('input:not([type="hidden"]),textarea')){
+  field.addEventListener('input',()=>{
+    field.setCustomValidity('')
+    if(formStatus.classList.contains('error'))setFormStatus('','')
+  })
+  field.addEventListener('change',()=>validateField(field))
+}
+
+form.addEventListener('submit',async ev=>{
+  ev.preventDefault()
+  if(isSubmitting)return
+
+  const honey=form.elements.namedItem('_honey')
+  if(honey&&honey.value.trim()!==''){
+    setFormStatus('Unable to submit form.','error')
+    return
+  }
+
+  if(Date.now()-lastSubmittedAt<10000){
+    setFormStatus('Please wait a few seconds before sending another message.','error')
+    return
+  }
+
+  const nameField=form.elements.namedItem('name')
+  const emailField=form.elements.namedItem('email')
+  const subjectField=form.elements.namedItem('subject')
+  const messageField=form.elements.namedItem('message')
+
+  nameField.value=nameField.value.trim()
+  emailField.value=emailField.value.trim()
+  subjectField.value=subjectField.value.trim()
+  messageField.value=messageField.value.trim()
+
+  for(const field of [nameField,emailField,subjectField,messageField])validateField(field)
+
+  if(!form.checkValidity()){
+    const firstInvalid=form.querySelector(':invalid')
+    setFormStatus(firstInvalid?firstInvalid.validationMessage:'Please check the highlighted fields.','error')
+    form.reportValidity()
+    return
+  }
+
+  const title=subjectField.value
+  const computedSubject='Ronit Gupta portfolio · '+(title||'New enquiry')
+  form.elements.namedItem('_subject').value=computedSubject
+
+  isSubmitting=true
+  submitBtn.disabled=true
+  submitBtn.textContent='Sending...'
+  submitBtn.setAttribute('aria-busy','true')
+  setFormStatus('Sending your message...','pending')
+
+  const controller=new AbortController()
+  const timeoutId=setTimeout(()=>controller.abort(),15000)
+
+  try{
+    const response=await fetch('https://formsubmit.co/ajax/ronitgupta0202@gmail.com',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({
+        name:nameField.value,
+        email:emailField.value,
+        subject:title||'New enquiry',
+        message:messageField.value,
+        _subject:computedSubject,
+        _replyto:emailField.value,
+        _template:'table',
+        _captcha:'false',
+        _url:window.location.href,
+        _honey:''
+      }),
+      signal:controller.signal
+    })
+
+    let data=null
+    try{data=await response.json()}catch{}
+
+    const ok=response.ok&&data&&(data.success===true||data.success==='true')
+    if(ok){
+      form.reset()
+      form.elements.namedItem('_subject').value='New portfolio enquiry for Ronit Gupta'
+      lastSubmittedAt=Date.now()
+      setFormStatus('Message sent successfully! Thank you for reaching out.','success')
+    }else{
+      const msg=data&&typeof data.message==='string'?data.message:''
+      if(/activat/i.test(msg)){
+        setFormStatus('Form activation is pending: please check ronitgupta0202@gmail.com (including Spam) and click the FormSubmit activation link.','error')
+      }else{
+        setFormStatus(msg||'Failed to send message. Please try again or email ronitgupta0202@gmail.com directly.','error')
+      }
+    }
+  }catch(err){
+    const msg=err&&err.name==='AbortError'
+      ?'Request timed out. Please try again or email ronitgupta0202@gmail.com directly.'
+      :'Unable to reach the email service right now. Please try again or email ronitgupta0202@gmail.com directly.'
+    setFormStatus(msg,'error')
+  }finally{
+    clearTimeout(timeoutId)
+    isSubmitting=false
+    submitBtn.disabled=false
+    submitBtn.textContent='Send Message'
+    submitBtn.removeAttribute('aria-busy')
+  }
 })
 </script></body></html>
